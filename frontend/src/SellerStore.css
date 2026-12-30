@@ -1,0 +1,371 @@
+.seller-settings {
+  width: 100%;
+  margin-top: 35px;
+  color: #123B3A;
+}
+
+.seller-settings-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 30px;
+}
+
+.seller-settings-heading h2 {
+  margin: 12px 0;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(36px, 4vw, 52px);
+  font-weight: 500;
+  color: #123B3A;
+}
+
+.seller-settings-heading h2 em {
+  color: #087F78;
+  font-weight: 400;
+}
+
+.seller-settings-heading p {
+  font-size: 14px;
+  line-height: 1.7;
+  color: #70827D;
+}
+
+.seller-settings-overview {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding: 30px;
+  margin-bottom: 28px;
+  border: 1px solid #DCDDD2;
+  background: #FFFEFA;
+}
+
+.seller-settings-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 75px;
+  height: 75px;
+  flex-shrink: 0;
+  color: #087F78;
+  background: #E7EFE8;
+}
+
+.seller-settings-overview span {
+  color: #A38B60;
+  font-size: 10px;
+  letter-spacing: 2px;
+  font-weight: 600;
+}
+
+.seller-settings-overview h3 {
+  margin: 9px 0;
+  overflow-wrap: anywhere;
+  font-size: 24px;
+  font-weight: 500;
+}
+
+.seller-settings-overview p {
+  color: #70827D;
+  font-size: 13px;
+}
+
+.seller-settings-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: 25px;
+  align-items: start;
+}
+
+.seller-settings-card {
+  padding: 30px;
+  background: #FFFEFA;
+  border: 1px solid #DCDDD2;
+  box-sizing: border-box;
+}
+
+.seller-settings-card h3 {
+  margin: 0 0 30px;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-weight: 500;
+  font-size: 30px;
+  color: #123B3A;
+}
+
+.seller-settings-field {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 23px;
+  font-size: 11px;
+  letter-spacing: 1px;
+  font-weight: 600;
+  color: #526F69;
+}
+
+.seller-settings-field input {
+  width: 100%;
+  padding: 15px;
+  min-height: 48px;
+  border: 1px solid #DCDDD2;
+  background: #FFFEFA;
+  color: #123B3A;
+  font-family: inherit;
+  font-size: 14px;
+  box-sizing: border-box;
+}
+
+.seller-settings-field input:focus {
+  outline: 1px solid #087F78;
+  border-color: #087F78;
+}
+
+.seller-settings-field input[readonly] {
+  background: #F5F2E9;
+  color: #70827D;
+}
+
+.seller-settings-field small {
+  letter-spacing: 0;
+  font-size: 11px;
+  font-weight: 400;
+  color: #89958E;
+  text-align: right;
+}
+
+.seller-settings-note {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 15px;
+  background: #F5F2E9;
+  color: #70827D;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.seller-settings-note svg {
+  flex-shrink: 0;
+  color: #A38B60;
+}
+
+.seller-settings-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 25px;
+}
+
+.seller-settings-primary,
+.seller-settings-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 12px 20px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.seller-settings-primary {
+  background: #087F78;
+  border: 1px solid #087F78;
+  color: #FFFFFF;
+  letter-spacing: 1px;
+}
+
+.seller-settings-primary:hover:not(:disabled) {
+  background: #123B3A;
+}
+
+.seller-settings-secondary {
+  background: transparent;
+  border: 1px solid #DCDDD2;
+  color: #087F78;
+}
+
+.seller-settings-secondary:hover:not(:disabled) {
+  background: #E7EFE8;
+}
+
+.seller-settings button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.seller-settings-detail {
+  display: flex;
+  align-items: flex-start;
+  gap: 15px;
+  padding: 20px 0;
+  border-bottom: 1px solid #E5E5DB;
+}
+
+.seller-settings-detail:last-child {
+  border-bottom: 0;
+}
+
+.seller-settings-detail > svg {
+  color: #087F78;
+  flex-shrink: 0;
+}
+
+.seller-settings-detail > div {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.seller-settings-detail span {
+  font-size: 12px;
+  color: #70827D;
+}
+
+.seller-settings-detail strong {
+  color: #123B3A;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.seller-settings-success {
+  margin-bottom: 22px;
+  padding: 18px 20px;
+  border: 1px solid #CCE0D3;
+  background: #E7EFE5;
+  color: #387656;
+  font-size: 13px;
+}
+
+.seller-settings-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  min-height: 300px;
+  color: #087F78;
+  background: #FFFEFA;
+  border: 1px solid #DCDDD2;
+  padding: 25px;
+  text-align: center;
+}
+
+@media (max-width: 850px) {
+  .seller-settings-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .seller-settings-heading {
+    flex-wrap: wrap;
+  }
+
+  .seller-settings-card,
+  .seller-settings-overview {
+    padding: 20px;
+  }
+
+  .seller-settings-icon {
+    width: 55px;
+    height: 55px;
+  }
+
+  .seller-settings-overview h3 {
+    font-size: 20px;
+  }
+
+  .seller-settings-actions > button {
+    flex: 1;
+  }
+}
+.seller-settings-heading h2 {
+  font-size: clamp(38px, 4vw, 54px);
+}
+
+.seller-settings-heading p {
+  font-size: 17px;
+  line-height: 1.8;
+}
+
+.seller-settings-overview {
+  padding: 35px;
+}
+
+.seller-settings-overview span {
+  font-size: 12px;
+}
+
+.seller-settings-overview h3 {
+  font-size: 30px;
+}
+
+.seller-settings-overview p {
+  font-size: 16px;
+}
+
+.seller-settings-card {
+  padding: 35px;
+}
+
+.seller-settings-card h3 {
+  font-size: 36px;
+}
+
+.seller-settings-field {
+  font-size: 13px;
+  gap: 12px;
+  margin-bottom: 26px;
+}
+
+.seller-settings-field input {
+  font-size: 16px;
+  min-height: 58px;
+  padding: 16px;
+}
+
+.seller-settings-field small {
+  font-size: 13px;
+}
+
+.seller-settings-detail span {
+  font-size: 15px;
+}
+
+.seller-settings-detail strong {
+  font-size: 18px;
+}
+
+.seller-settings-primary,
+.seller-settings-secondary {
+  font-size: 14px;
+  min-height: 52px;
+  padding: 14px 23px;
+}
+
+.seller-settings-success,
+.seller-settings-loading p {
+  font-size: 16px;
+}
+
+@media (max-width: 650px) {
+  .seller-settings-card,
+  .seller-settings-overview {
+    padding: 22px;
+  }
+
+  .seller-settings-card h3 {
+    font-size: 29px;
+  }
+
+  .seller-settings-overview h3 {
+    font-size: 24px;
+  }
+}

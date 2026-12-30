@@ -1,0 +1,490 @@
+.seller-dashboard-tabs {
+  display: flex;
+  gap: 28px;
+  margin: 30px 0;
+  border-bottom: 1px solid #DCDDD2;
+}
+
+.seller-dashboard-tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 15px 5px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: #70827D;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.seller-dashboard-tabs button.active {
+  border-bottom-color: #087F78;
+  color: #087F78;
+  font-weight: 600;
+}
+
+.seller-dashboard-tabs button:hover {
+  color: #087F78;
+}
+
+.seller-orders-section {
+  padding-bottom: 45px;
+}
+
+.seller-orders-summary {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  width: min(100%, 320px);
+  margin: 25px 0;
+  padding: 24px;
+  box-sizing: border-box;
+  background: #FFFEFA;
+  border: 1px solid #DCDDD2;
+}
+
+.seller-orders-summary-icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  background: #E7EFE8;
+  color: #087F78;
+}
+
+.seller-orders-summary > div:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.seller-orders-summary span {
+  color: #70827D;
+  font-size: 10px;
+  letter-spacing: 1.3px;
+}
+
+.seller-orders-summary strong {
+  color: #123B3A;
+  font-family: 'Playfair Display', serif;
+  font-size: 32px;
+  font-weight: 500;
+}
+
+.seller-dashboard .seller-orders-table {
+  min-width: 1040px;
+}
+
+.seller-order-number {
+  color: #123B3A;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.seller-order-customer {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.seller-order-customer strong {
+  color: #123B3A;
+  font-weight: 500;
+}
+
+.seller-order-customer small {
+  color: #70827D;
+  font-size: 11px;
+}
+
+.seller-order-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 10px;
+  background: #EBEBE6;
+  color: #70827D;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.seller-order-status.pending,
+.seller-order-status.authorized {
+  background: #F5EAD0;
+  color: #997537;
+}
+
+.seller-order-status.paid,
+.seller-order-status.captured {
+  background: #E2F0E5;
+  color: #32754A;
+}
+
+.seller-order-status.fulfilled {
+  background: #E1EFEC;
+  color: #087F78;
+}
+
+.seller-order-status.shipped {
+  background: #E1EAF3;
+  color: #426784;
+}
+
+.seller-order-status.delivered {
+  background: #D8EBDF;
+  color: #246740;
+}
+
+.seller-order-status.cancelled,
+.seller-order-status.failed {
+  background: #F5E2DE;
+  color: #A34B45;
+}
+
+.seller-order-status.refunded {
+  background: #EEE5F1;
+  color: #795987;
+}
+
+.seller-order-view {
+  padding: 9px 13px;
+  border: 1px solid #DCDDD2;
+  background: #FFFEFA;
+  color: #087F78;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.seller-order-view:hover {
+  border-color: #087F78;
+  background: #E7EFE8;
+}
+
+.seller-orders-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 15px;
+  padding: 20px 0;
+  color: #70827D;
+  font-size: 12px;
+}
+
+.seller-orders-pagination > div {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.seller-orders-pagination button {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  background: #FFFEFA;
+  border: 1px solid #DCDDD2;
+  color: #087F78;
+  cursor: pointer;
+}
+
+.seller-orders-pagination button:hover:not(:disabled) {
+  border-color: #087F78;
+}
+
+.seller-dashboard .seller-order-modal {
+  width: 100%;
+  max-width: 780px;
+}
+
+.seller-order-detail-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 18px 0;
+  border-bottom: 1px solid #DCDDD2;
+}
+
+.seller-order-detail-header > div {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.seller-order-detail-header strong {
+  color: #123B3A;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.seller-order-detail-header small {
+  color: #70827D;
+  font-size: 11px;
+}
+
+.seller-order-progress {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  padding: 25px 0;
+}
+
+.seller-order-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  color: #A4ADA7;
+  text-align: center;
+}
+
+.seller-order-step > span {
+  display: grid;
+  place-items: center;
+  width: 43px;
+  height: 43px;
+  border-radius: 50%;
+  background: #EEEDE6;
+  border: 1px solid #DCDDD2;
+}
+
+.seller-order-step small {
+  font-size: 11px;
+}
+
+.seller-order-step.completed {
+  color: #087F78;
+  font-weight: 600;
+}
+
+.seller-order-step.completed > span {
+  background: #E7EFE8;
+  border-color: #087F78;
+}
+
+.seller-order-info-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+  margin: 20px 0;
+}
+
+.seller-order-info-grid > div {
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid #DCDDD2;
+  background: #F7F4EC;
+}
+
+.seller-order-info-grid h3,
+.seller-order-detail-section h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 15px;
+  color: #087F78;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.seller-order-info-grid strong {
+  color: #123B3A;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.seller-order-info-grid p {
+  margin: 7px 0 0;
+  color: #70827D;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.seller-order-detail-section {
+  margin: 25px 0;
+}
+
+.seller-order-item {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 15px 0;
+  border-bottom: 1px solid #DCDDD2;
+}
+
+.seller-order-item-image {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+  overflow: hidden;
+  background: #E7EFE8;
+  color: #087F78;
+}
+
+.seller-order-item-image img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.seller-order-item-image img[hidden] {
+  display: none;
+}
+
+.seller-order-item-name {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.seller-order-item-name strong {
+  overflow-wrap: anywhere;
+}
+
+.seller-order-item strong {
+  color: #123B3A;
+  font-size: 13px;
+}
+
+.seller-order-item > strong {
+  white-space: nowrap;
+}
+
+.seller-order-item small {
+  color: #70827D;
+  font-size: 11px;
+}
+
+.seller-order-totals {
+  padding: 18px;
+  background: #F7F4EC;
+}
+
+.seller-order-totals > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 0;
+  font-size: 13px;
+  color: #70827D;
+}
+
+.seller-order-totals strong {
+  color: #123B3A;
+}
+
+.seller-order-totals > div:last-child {
+  margin-top: 8px;
+  padding-top: 17px;
+  border-top: 1px solid #DCDDD2;
+  color: #087F78;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.seller-order-payment {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid #DCDDD2;
+}
+
+.seller-order-payment > div {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.seller-order-payment strong {
+  color: #123B3A;
+  font-size: 13px;
+}
+
+.seller-order-payment small {
+  color: #70827D;
+  font-size: 11px;
+}
+
+.seller-order-muted {
+  color: #70827D;
+  font-size: 13px;
+}
+
+.seller-order-completed,
+.seller-order-notice {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 18px;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: center;
+}
+
+.seller-order-completed {
+  background: #E7EFE8;
+  color: #087F78;
+}
+
+.seller-order-notice {
+  background: #F5EAD0;
+  color: #997537;
+}
+
+@media (max-width: 650px) {
+  .seller-dashboard-tabs {
+    gap: 20px;
+  }
+
+  .seller-order-info-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .seller-order-progress {
+    gap: 5px;
+  }
+
+  .seller-order-step small {
+    font-size: 10px;
+  }
+
+  .seller-order-step > span {
+    width: 36px;
+    height: 36px;
+  }
+
+  .seller-orders-pagination {
+    justify-content: center;
+  }
+
+  .seller-order-item-image {
+    width: 40px;
+    height: 40px;
+  }
+
+  .seller-order-item strong {
+    font-size: 12px;
+  }
+}
