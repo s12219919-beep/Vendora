@@ -1,4 +1,3 @@
-
 import { useEffect, useMemo, useState } from 'react'
 import {
   ArrowRight,
@@ -17,6 +16,13 @@ import {
 } from 'lucide-react'
 import './App.css'
 import SellerDashboard from './SellerDashboard'
+import Login from './Login'
+import Register from './Register'
+import Cart from './Cart'
+import Checkout from './Checkout'
+import MyOrders from './MyOrders'
+import AdminLogin from './AdminLogin'
+import AdminDashboard from './AdminDashboard'
 
 function App() {
   const [products, setProducts] = useState([])
@@ -34,6 +40,20 @@ function App() {
   const [cartCount, setCartCount] = useState(0)
   const [refreshKey, setRefreshKey] = useState(0)
   const [showSellerDashboard, setShowSellerDashboard] = useState(false)
+  const [authPage, setAuthPage] = useState(null)
+  const [customer, setCustomer] = useState(null)
+  const [customerToken, setCustomerToken] = useState(null)
+  const [accountMenuOpen, setAccountMenuOpen] = useState(false)
+  const [showCart, setShowCart] = useState(false)
+  const [showCheckout, setShowCheckout] = useState(false)
+  const [showMyOrders, setShowMyOrders] = useState(false)
+  const [cartLoading, setCartLoading] = useState(false)
+  const [cartMessage, setCartMessage] = useState('')
+  const [cartError, setCartError] = useState('')
+  const [admin, setAdmin] = useState(null)
+  const [adminToken, setAdminToken] = useState(null)
+  const [showAdminLogin, setShowAdminLogin] = useState(false)
+  const [showAdminDashboard, setShowAdminDashboard] = useState(false)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -116,16 +136,72 @@ function App() {
     return () => controller.abort()
   }, [selectedProductId])
 
+  useEffect(() => {
+    if (!customerToken) {
+      setCartCount(0)
+      return
+    }
+
+    const controller = new AbortController()
+
+    const loadCartCount = async () => {
+      try {
+        const response = await fetch('/api/cart', {
+          headers: {
+            Authorization: `Bearer ${customerToken}`
+          },
+          signal: controller.signal
+        })
+
+        const data = await response.json()
+
+        if (response.ok && data.success && !controller.signal.aborted) {
+          setCartCount(data.cart.count)
+        }
+      } catch (err) {
+        if (err.name !== 'AbortError') {
+          console.error('Could not load shopping bag')
+        }
+      }
+    }
+
+    loadCartCount()
+
+    return () => controller.abort()
+  }, [customerToken])
+
+  useEffect(() => {
+    if (
+      showCart ||
+      showCheckout ||
+      showMyOrders ||
+      showAdminLogin ||
+      showAdminDashboard
+    ) {
+      window.scrollTo({ top: 0, behavior: 'instant' })
+    }
+  }, [
+    showCart,
+    showCheckout,
+    showMyOrders,
+    showAdminLogin,
+    showAdminDashboard
+  ])
+
   const categories = useMemo(() => {
     const unique = [
       ...new Set(products.map(product => product.category).filter(Boolean))
     ]
+
     return ['All', ...unique]
   }, [products])
 
   const filteredProducts = useMemo(() => {
     if (activeCategory === 'All') return products
-    return products.filter(product => product.category === activeCategory)
+
+    return products.filter(
+      product => product.category === activeCategory
+    )
   }, [products, activeCategory])
 
   const toggleFavorite = id => {
@@ -136,16 +212,319 @@ function App() {
     )
   }
 
-  const formatPrice = price => {
-    const value = Number(price)
-    return Number.isFinite(value) ? `$${value.toFixed(2)}` : price
+  const formatPrice = (price, currency) => {
+  const value = Number(price)
+
+  if (!Number.isFinite(value)) {
+    return '—'
   }
+
+  if (!currency) {
+    return value.toFixed(2)
+  }
+
+  try {
+    return new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency
+    }).format(value)
+  } catch {
+    return `${value.toFixed(2)} ${currency}`
+  }
+}
 
   const closeProductDetails = () => {
     setSelectedProductId(null)
     setSelectedProduct(null)
     setDetailError('')
     setDetailTab('Description')
+    setCartMessage('')
+    setCartError('')
+  }
+
+  const openCart = () => {
+    setAccountMenuOpen(false)
+    setShowAdminLogin(false)
+    setShowAdminDashboard(false)
+
+    if (!customerToken) {
+      setAuthPage('login')
+      return
+    }
+
+    closeProductDetails()
+    setShowSellerDashboard(false)
+    setAuthPage(null)
+    setShowCheckout(false)
+    setShowMyOrders(false)
+    setShowCart(true)
+    window.scrollTo(0, 0)
+  }
+
+  const openMyOrders = () => {
+    setAccountMenuOpen(false)
+    setMenuOpen(false)
+    setShowAdminLogin(false)
+    setShowAdminDashboard(false)
+
+    if (!customerToken || !customer) {
+      setAuthPage('login')
+      return
+    }
+
+    closeProductDetails()
+    setShowSellerDashboard(false)
+    setAuthPage(null)
+    setShowCart(false)
+    setShowCheckout(false)
+    setShowMyOrders(true)
+    setRefreshKey(key => key + 1)
+    window.scrollTo(0, 0)
+  }
+
+  const openAdminDashboard = () => {
+    setAccountMenuOpen(false)
+    setMenuOpen(false)
+    closeProductDetails()
+    setAuthPage(null)
+    setShowSellerDashboard(false)
+    setShowCart(false)
+    setShowCheckout(false)
+    setShowMyOrders(false)
+
+    if (adminToken && admin?.role === 'admin') {
+      setShowAdminLogin(false)
+      setShowAdminDashboard(true)
+    } else {
+      setShowAdminDashboard(false)
+      setShowAdminLogin(true)
+    }
+
+    window.scrollTo(0, 0)
+  }
+
+  const handleAdminLogin = (adminData, token) => {
+    setAdmin(adminData)
+    setAdminToken(token)
+    setShowAdminLogin(false)
+    setShowAdminDashboard(true)
+    setAccountMenuOpen(false)
+    window.scrollTo(0, 0)
+  }
+
+  const handleAdminLogout = async () => {
+  if (adminToken) {
+    try {
+      const response = await fetch('/api/admin/logout', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${adminToken}`
+        }
+      })
+
+      if (!response.ok && response.status !== 401) {
+        throw new Error('Logout failed')
+      }
+    } catch {
+      alert('Unable to sign out. Please try again.')
+      return
+    }
+  }
+
+  setAdmin(null)
+  setAdminToken(null)
+  setShowAdminDashboard(false)
+  setShowAdminLogin(true)
+  setAccountMenuOpen(false)
+  window.scrollTo(0, 0)
+}
+
+  const closeAdminDashboard = () => {
+    setShowAdminDashboard(false)
+    setShowAdminLogin(false)
+    setAccountMenuOpen(false)
+    setRefreshKey(key => key + 1)
+    window.scrollTo(0, 0)
+  }
+
+  const addToCart = async productId => {
+    if (cartLoading) return
+
+    setCartMessage('')
+    setCartError('')
+
+    if (!customerToken) {
+      setAuthPage('login')
+      return
+    }
+
+    try {
+      setCartLoading(true)
+
+      const response = await fetch('/api/cart/items', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${customerToken}`
+        },
+        body: JSON.stringify({
+          product_id: productId,
+          quantity: 1
+        })
+      })
+
+      const data = await response.json()
+
+      if (!response.ok || !data.success) {
+        throw new Error(
+          data.message || 'Could not add product to bag'
+        )
+      }
+
+      setCartCount(data.cart.count)
+      setCartMessage('Successfully added to your bag.')
+    } catch (err) {
+      setCartError(err.message)
+    } finally {
+      setCartLoading(false)
+    }
+  }
+
+  const handleCustomerLogin = (customerData, token) => {
+    setCustomer(customerData)
+    setCustomerToken(token)
+    setAuthPage(null)
+    setAccountMenuOpen(false)
+  }
+
+  const handleCustomerLogout = async () => {
+  if (customerToken) {
+    try {
+      const response = await fetch('/api/customer/logout', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${customerToken}`
+        }
+      })
+
+      if (!response.ok && response.status !== 401) {
+        throw new Error('Logout failed')
+      }
+    } catch {
+      alert('Unable to sign out. Please try again.')
+      return
+    }
+  }
+
+  setCustomer(null)
+  setCustomerToken(null)
+  setAccountMenuOpen(false)
+  setCartCount(0)
+  setShowCart(false)
+  setShowCheckout(false)
+  setShowMyOrders(false)
+  setCartMessage('')
+  setCartError('')
+}
+
+  if (showAdminLogin) {
+    return (
+      <AdminLogin
+        onClose={() => {
+          setShowAdminLogin(false)
+          setShowAdminDashboard(false)
+          window.scrollTo(0, 0)
+        }}
+        onLogin={handleAdminLogin}
+      />
+    )
+  }
+
+  if (
+    showAdminDashboard &&
+    adminToken &&
+    admin?.role === 'admin'
+  ) {
+    return (
+      <AdminDashboard
+        key={admin.id}
+        token={adminToken}
+        admin={admin}
+        onLogout={handleAdminLogout}
+        onClose={closeAdminDashboard}
+      />
+    )
+  }
+
+  if (authPage === 'login') {
+    return (
+      <Login
+        onClose={() => setAuthPage(null)}
+        onRegister={() => setAuthPage('register')}
+        onLogin={handleCustomerLogin}
+      />
+    )
+  }
+
+  if (authPage === 'register') {
+    return (
+      <Register
+        onClose={() => setAuthPage(null)}
+        onLogin={() => setAuthPage('login')}
+      />
+    )
+  }
+
+  if (showMyOrders && customerToken && customer) {
+    return (
+      <MyOrders
+        key={customer.id}
+        token={customerToken}
+        customer={customer}
+        onClose={() => {
+          setShowMyOrders(false)
+          setRefreshKey(key => key + 1)
+          window.scrollTo(0, 0)
+        }}
+      />
+    )
+  }
+
+  if (showCheckout && customerToken && customer) {
+    return (
+      <Checkout
+        key={customer.id}
+        token={customerToken}
+        customer={customer}
+        onClose={() => {
+          setShowCheckout(false)
+          setShowCart(true)
+          setRefreshKey(key => key + 1)
+        }}
+        onCartChange={setCartCount}
+        onOrders={openMyOrders}
+      />
+    )
+  }
+
+  if (showCart && customerToken && customer) {
+    return (
+      <Cart
+        key={customer.id}
+        token={customerToken}
+        onClose={() => {
+          setShowCart(false)
+          setCartMessage('')
+          setCartError('')
+        }}
+        onCartChange={setCartCount}
+        onCheckout={() => {
+          setShowCart(false)
+          setShowMyOrders(false)
+          setShowCheckout(true)
+        }}
+      />
+    )
   }
 
   if (showSellerDashboard) {
@@ -160,7 +539,9 @@ function App() {
     if (detailLoading) {
       return (
         <main className="detail-site">
-          <p className="detail-loading">Loading product...</p>
+          <p className="detail-loading">
+            Loading product...
+          </p>
         </main>
       )
     }
@@ -168,7 +549,10 @@ function App() {
     if (detailError || !selectedProduct) {
       return (
         <main className="detail-site">
-          <button className="detail-back" onClick={closeProductDetails}>
+          <button
+            className="detail-back"
+            onClick={closeProductDetails}
+          >
             ← Back to products
           </button>
 
@@ -197,11 +581,14 @@ function App() {
     return (
       <main className="detail-site">
         <div className="detail-announcement">
-          COMPLIMENTARY SHIPPING ON ORDERS OVER $50
+          DISCOVER MORE FROM OUR INDEPENDENT STORES
         </div>
 
         <header className="detail-header">
-          <button className="detail-logo" onClick={closeProductDetails}>
+          <button
+            className="detail-logo"
+            onClick={closeProductDetails}
+          >
             vendora<span>.</span>
           </button>
 
@@ -213,9 +600,18 @@ function App() {
           </nav>
 
           <div className="detail-header-actions">
-            <button aria-label="Search"><Search size={19} /></button>
-            <button aria-label="Favorites"><Heart size={19} /></button>
-            <button aria-label="Shopping bag">
+            <button aria-label="Search">
+              <Search size={19} />
+            </button>
+
+            <button aria-label="Favorites">
+              <Heart size={19} />
+            </button>
+
+            <button
+              aria-label="Shopping bag"
+              onClick={openCart}
+            >
               <ShoppingBag size={19} />
               {cartCount > 0 && <span>{cartCount}</span>}
             </button>
@@ -223,7 +619,10 @@ function App() {
         </header>
 
         <section className="detail-content">
-          <button className="detail-back" onClick={closeProductDetails}>
+          <button
+            className="detail-back"
+            onClick={closeProductDetails}
+          >
             ← Back to products
           </button>
 
@@ -235,7 +634,9 @@ function App() {
                     {images.length ? (
                       <img src={images[0]} alt="" />
                     ) : (
-                      <span>{selectedProduct.title?.charAt(0) || 'V'}</span>
+                      <span>
+                        {selectedProduct.title?.charAt(0) || 'V'}
+                      </span>
                     )}
                   </button>
                 ))}
@@ -243,10 +644,15 @@ function App() {
 
               <div className="detail-main-image">
                 {images.length ? (
-                  <img src={images[0]} alt={selectedProduct.title} />
+                  <img
+                    src={images[0]}
+                    alt={selectedProduct.title}
+                  />
                 ) : (
                   <div className="detail-image-placeholder">
-                    {selectedProduct.title?.charAt(0)?.toUpperCase() || 'V'}
+                    {selectedProduct.title
+                      ?.charAt(0)
+                      ?.toUpperCase() || 'V'}
                   </div>
                 )}
               </div>
@@ -264,7 +670,7 @@ function App() {
               </p>
 
               <div className="detail-price">
-                {formatPrice(selectedProduct.price)}
+                {formatPrice(selectedProduct.price, selectedProduct.currency)}
               </div>
 
               <div className="detail-line"></div>
@@ -275,7 +681,9 @@ function App() {
                   : 'Currently unavailable'}
               </p>
 
-              <p className="detail-sku">SKU: {selectedProduct.sku || 'N/A'}</p>
+              <p className="detail-sku">
+                SKU: {selectedProduct.sku || 'N/A'}
+              </p>
 
               <p className="detail-quantity">
                 Available quantity: {selectedProduct.stock_qty ?? 0}
@@ -284,14 +692,13 @@ function App() {
               <div className="detail-buttons">
                 <button
                   className="detail-add-button"
-                  onClick={() => {
-                    if (Number(selectedProduct.stock_qty) > 0) {
-                      setCartCount(count => count + 1)
-                    }
-                  }}
-                  disabled={Number(selectedProduct.stock_qty) <= 0}
+                  onClick={() => addToCart(selectedProduct.id)}
+                  disabled={
+                    cartLoading ||
+                    Number(selectedProduct.stock_qty) <= 0
+                  }
                 >
-                  ADD TO BAG
+                  {cartLoading ? 'ADDING TO BAG...' : 'ADD TO BAG'}
                 </button>
 
                 <button
@@ -310,15 +717,40 @@ function App() {
                 </button>
               </div>
 
+              {cartMessage && (
+                <div
+                  className="cart-feedback success"
+                  role="status"
+                >
+                  <span>{cartMessage}</span>
+
+                  <button onClick={openCart}>
+                    View bag
+                    <ArrowUpRight size={15} />
+                  </button>
+                </div>
+              )}
+
+              {cartError && (
+                <div
+                  className="cart-feedback error"
+                  role="alert"
+                >
+                  {cartError}
+                </div>
+              )}
+
               <div className="detail-services">
                 <div>
                   <Package size={20} />
                   <span>Carefully packed<br />for delivery</span>
                 </div>
+
                 <div>
                   <Store size={20} />
                   <span>Independent<br />marketplace seller</span>
                 </div>
+
                 <div>
                   <RefreshCw size={20} />
                   <span>Customer support<br />when you need it</span>
@@ -329,7 +761,11 @@ function App() {
 
           <section className="detail-lower">
             <div className="detail-tabs">
-              {['Description', 'Specifications', 'Shipping & Returns'].map(tab => (
+              {[
+                'Description',
+                'Specifications',
+                'Shipping & Returns'
+              ].map(tab => (
                 <button
                   className={detailTab === tab ? 'active' : ''}
                   key={tab}
@@ -385,36 +821,133 @@ function App() {
       </div>
 
       <header className="navbar">
-        <a className="brand" href="#home" aria-label="Vendora home">
+        <a
+          className="brand"
+          href="#home"
+          aria-label="Vendora home"
+        >
           <span className="brand-mark">V</span>
-          <span>vendora<span className="brand-dot">.</span></span>
+
+          <span>
+            vendora<span className="brand-dot">.</span>
+          </span>
         </a>
 
         <nav className={menuOpen ? 'nav-links open' : 'nav-links'}>
-          <a className="active" href="#home" onClick={() => setMenuOpen(false)}>Home</a>
-          <a href="#shop" onClick={() => setMenuOpen(false)}>Shop</a>
-          <a href="#collections" onClick={() => setMenuOpen(false)}>Collections</a>
-          <a href="#about" onClick={() => setMenuOpen(false)}>About</a>
+          <a
+            className="active"
+            href="#home"
+            onClick={() => setMenuOpen(false)}
+          >
+            Home
+          </a>
+
+          <a
+            href="#shop"
+            onClick={() => setMenuOpen(false)}
+          >
+            Shop
+          </a>
+
+          <a
+            href="#collections"
+            onClick={() => setMenuOpen(false)}
+          >
+            Collections
+          </a>
+
+          <a
+            href="#about"
+            onClick={() => setMenuOpen(false)}
+          >
+            About
+          </a>
         </nav>
 
         <div className="nav-actions">
           <button
             className="icon-button search-nav"
             aria-label="Search"
-            onClick={() => document.getElementById('product-search')?.focus()}
+            onClick={() =>
+              document.getElementById('product-search')?.focus()
+            }
           >
             <Search size={19} />
           </button>
 
-          <button
-            className="icon-button"
-            aria-label="Seller Dashboard"
-            onClick={() => setShowSellerDashboard(true)}
-          >
-            <UserRound size={19} />
-          </button>
+          <div className="account-wrapper">
+            <button
+              className="icon-button"
+              aria-label="My account"
+              aria-expanded={accountMenuOpen}
+              onClick={() => setAccountMenuOpen(open => !open)}
+            >
+              <UserRound size={19} />
+            </button>
 
-          <button className="bag-button" aria-label="Shopping bag">
+            {accountMenuOpen && (
+              <div className="account-dropdown">
+                {customer ? (
+                  <>
+                    <div className="account-greeting">
+                      Welcome, {customer.first_name}
+                    </div>
+
+                    <button onClick={openMyOrders}>
+                      My Orders
+                    </button>
+
+                    <button onClick={handleCustomerLogout}>
+                      Sign out
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <button
+                      onClick={() => {
+                        setAuthPage('login')
+                        setAccountMenuOpen(false)
+                      }}
+                    >
+                      Sign in
+                    </button>
+
+                    <button
+                      onClick={() => {
+                        setAuthPage('register')
+                        setAccountMenuOpen(false)
+                      }}
+                    >
+                      Create an account
+                    </button>
+                  </>
+                )}
+
+                <div className="account-divider" />
+
+                <button
+                  onClick={() => {
+                    setShowSellerDashboard(true)
+                    setShowAdminLogin(false)
+                    setShowAdminDashboard(false)
+                    setAccountMenuOpen(false)
+                  }}
+                >
+                  Seller Dashboard
+                </button>
+
+                <button onClick={openAdminDashboard}>
+                  Admin Dashboard
+                </button>
+              </div>
+            )}
+          </div>
+
+          <button
+            className="bag-button"
+            aria-label="Shopping bag"
+            onClick={openCart}
+          >
             <ShoppingBag size={18} />
             <span>Bag</span>
             <span className="bag-count">{cartCount}</span>
@@ -437,7 +970,9 @@ function App() {
             THE ART OF DISCOVERING
           </div>
 
-          <h1>Find your next<span> favorite thing.</span></h1>
+          <h1>
+            Find your next<span> favorite thing.</span>
+          </h1>
 
           <p className="hero-description">
             Discover a world of thoughtfully selected products, unique finds,
@@ -448,13 +983,17 @@ function App() {
             <a href="#shop" className="primary-button">
               Explore collection <ArrowRight size={17} />
             </a>
+
             <a href="#about" className="text-button">
               Discover Vendora <ArrowUpRight size={16} />
             </a>
           </div>
 
           <div className="hero-trust">
-            <div className="trust-icon"><Package size={18} /></div>
+            <div className="trust-icon">
+              <Package size={18} />
+            </div>
+
             <div>
               <strong>One destination.</strong>
               <span>Endless discoveries.</span>
@@ -466,14 +1005,23 @@ function App() {
           <div className="art-orbit orbit-one" />
           <div className="art-orbit orbit-two" />
           <div className="art-glow" />
+
           <div className="art-card art-card-back">
             <span className="art-label">THE DETAILS</span>
-            <div className="art-lines"><i /><i /><i /></div>
+
+            <div className="art-lines">
+              <i /><i /><i />
+            </div>
           </div>
+
           <div className="art-card art-card-main">
             <div className="art-monogram">V.</div>
-            <span className="art-main-caption">A WORLD OF GOOD FINDS</span>
+
+            <span className="art-main-caption">
+              A WORLD OF GOOD FINDS
+            </span>
           </div>
+
           <div className="art-number">01 — 04</div>
         </div>
 
@@ -486,16 +1034,36 @@ function App() {
 
       <section className="benefits" id="collections">
         <div className="benefit">
-          <span className="benefit-icon"><Sparkles size={19} /></span>
-          <div><strong>Curated finds</strong><span>Products worth discovering</span></div>
+          <span className="benefit-icon">
+            <Sparkles size={19} />
+          </span>
+
+          <div>
+            <strong>Curated finds</strong>
+            <span>Products worth discovering</span>
+          </div>
         </div>
+
         <div className="benefit">
-          <span className="benefit-icon"><Store size={19} /></span>
-          <div><strong>Multiple stores</strong><span>More choice, one destination</span></div>
+          <span className="benefit-icon">
+            <Store size={19} />
+          </span>
+
+          <div>
+            <strong>Multiple stores</strong>
+            <span>More choice, one destination</span>
+          </div>
         </div>
+
         <div className="benefit">
-          <span className="benefit-icon"><Heart size={19} /></span>
-          <div><strong>Made for you</strong><span>A shopping experience to love</span></div>
+          <span className="benefit-icon">
+            <Heart size={19} />
+          </span>
+
+          <div>
+            <strong>Made for you</strong>
+            <span>A shopping experience to love</span>
+          </div>
         </div>
       </section>
 
@@ -506,7 +1074,11 @@ function App() {
               <span className="eyebrow-line" />
               THE VENDORA EDIT
             </div>
-            <h2>Explore the <em>collection.</em></h2>
+
+            <h2>
+              Explore the <em>collection.</em>
+            </h2>
+
             <p>Good finds are closer than you think.</p>
           </div>
 
@@ -521,7 +1093,11 @@ function App() {
             {categories.map(category => (
               <button
                 key={category}
-                className={activeCategory === category ? 'category-chip selected' : 'category-chip'}
+                className={
+                  activeCategory === category
+                    ? 'category-chip selected'
+                    : 'category-chip'
+                }
                 onClick={() => setActiveCategory(category)}
               >
                 {category}
@@ -531,6 +1107,7 @@ function App() {
 
           <label className="search-box">
             <Search size={18} />
+
             <input
               id="product-search"
               type="search"
@@ -541,6 +1118,7 @@ function App() {
                 setActiveCategory('All')
               }}
             />
+
             <SlidersHorizontal size={17} />
           </label>
         </div>
@@ -553,8 +1131,14 @@ function App() {
         ) : error ? (
           <div className="state-message error-message">
             <Package size={30} />
+
             <p>{error}</p>
-            <button onClick={() => setRefreshKey(key => key + 1)}>Try again</button>
+
+            <button
+              onClick={() => setRefreshKey(key => key + 1)}
+            >
+              Try again
+            </button>
           </div>
         ) : filteredProducts.length === 0 ? (
           <div className="state-message">
@@ -564,18 +1148,33 @@ function App() {
         ) : (
           <div className="product-grid">
             {filteredProducts.map((product, index) => (
-              <article className="product-card" key={product.id}>
-                <div className={`product-visual visual-${index % 4}`}>
-                  <span className="product-category">{product.category || 'Discover'}</span>
+              <article
+                className="product-card"
+                key={product.id}
+              >
+                <div
+                  className={`product-visual visual-${index % 4}`}
+                >
+                  <span className="product-category">
+                    {product.category || 'Discover'}
+                  </span>
 
                   <button
-                    className={favorites.includes(product.id) ? 'favorite-button favorited' : 'favorite-button'}
+                    className={
+                      favorites.includes(product.id)
+                        ? 'favorite-button favorited'
+                        : 'favorite-button'
+                    }
                     onClick={() => toggleFavorite(product.id)}
                     aria-label="Add to favorites"
                   >
                     <Heart
                       size={18}
-                      fill={favorites.includes(product.id) ? 'currentColor' : 'none'}
+                      fill={
+                        favorites.includes(product.id)
+                          ? 'currentColor'
+                          : 'none'
+                      }
                     />
                   </button>
 
@@ -588,25 +1187,35 @@ function App() {
                     />
                   ) : (
                     <div className="product-visual-letter">
-                      {product.title?.charAt(0)?.toUpperCase() || 'V'}
+                      {product.title
+                        ?.charAt(0)
+                        ?.toUpperCase() || 'V'}
                     </div>
                   )}
 
-                  <span className="visual-index">V / {String(index + 1).padStart(2, '0')}</span>
+                  <span className="visual-index">
+                    V / {String(index + 1).padStart(2, '0')}
+                  </span>
                 </div>
 
                 <div className="product-info">
                   <div className="product-store">
                     {product.store_name || 'VENDORA MARKETPLACE'}
                   </div>
+
                   <h3>{product.title}</h3>
 
                   <div className="product-bottom">
-                    <strong>{formatPrice(product.price)}</strong>
+                    <strong>
+                      {formatPrice(product.price, product.currency)}
+                    </strong>
+
                     <button
                       className="add-button"
                       aria-label={`View ${product.title}`}
-                      onClick={() => setSelectedProductId(product.id)}
+                      onClick={() =>
+                        setSelectedProductId(product.id)
+                      }
                     >
                       <ArrowUpRight size={18} />
                     </button>
@@ -619,7 +1228,10 @@ function App() {
 
         {!loading && !error && filteredProducts.length > 0 && (
           <div className="view-all-wrap">
-            <span>SHOWING {filteredProducts.length} PRODUCTS</span>
+            <span>
+              SHOWING {filteredProducts.length} PRODUCTS
+            </span>
+
             <button
               className="view-all-button"
               onClick={() => {
@@ -635,28 +1247,41 @@ function App() {
 
       <section className="about-section" id="about">
         <div className="about-mark">V.</div>
+
         <div>
           <div className="eyebrow">
             <span className="eyebrow-line" />
             MORE THAN A MARKETPLACE
           </div>
-          <h2>Discover something<br /><em>different.</em></h2>
+
+          <h2>
+            Discover something<br /><em>different.</em>
+          </h2>
+
           <p>
             Vendora brings stores and shoppers together in one seamless place.
             Explore, discover, and find the things that make everyday life a
             little more special.
           </p>
         </div>
+
         <a href="#shop" className="about-link">
           Explore Vendora <ArrowUpRight size={17} />
         </a>
       </section>
 
       <footer className="footer">
-        <a className="brand footer-brand" href="#home">
+        <a
+          className="brand footer-brand"
+          href="#home"
+        >
           <span className="brand-mark">V</span>
-          <span>vendora<span className="brand-dot">.</span></span>
+
+          <span>
+            vendora<span className="brand-dot">.</span>
+          </span>
         </a>
+
         <span>DISCOVER MORE. LIVE BETTER.</span>
         <span>© 2026 VENDORA</span>
       </footer>

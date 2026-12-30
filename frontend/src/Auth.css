@@ -1,0 +1,125 @@
+
+.customer-auth-switch {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 26px 0 30px;
+  font-size: 13px;
+  color: #70827D;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.customer-auth-switch button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #087E80;
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.customer-auth-switch button:hover {
+  text-decoration: underline;
+}
+
+.customer-name-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 14px;
+}
+
+.customer-name-field {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.customer-name-field input {
+  width: 100%;
+  min-width: 0;
+}
+
+.customer-auth-success {
+  text-align: center;
+  padding: 28px 0;
+  color: #087E80;
+}
+
+.customer-auth-success h3 {
+  color: #123B3A;
+  font-family: 'Playfair Display', serif;
+  font-weight: 500;
+  font-size: 30px;
+  margin: 18px 0 12px;
+}
+
+.customer-auth-success p {
+  color: #70827D;
+  font-size: 14px;
+  line-height: 1.8;
+  margin-bottom: 28px;
+}
+
+.account-wrapper {
+  position: relative;
+  z-index: 1001;
+}
+
+.account-dropdown {
+  position: absolute;
+  top: calc(100% + 15px);
+  right: 0;
+  width: 240px;
+  padding: 10px;
+  background: #FFFEFA;
+  border: 1px solid rgba(18, 59, 58, 0.15);
+  box-shadow: 0 12px 35px rgba(18, 59, 58, 0.12);
+  z-index: 1002;
+}
+
+.account-dropdown button {
+  display: block;
+  width: 100%;
+  padding: 14px 16px;
+  border: none;
+  background: transparent;
+  color: #123B3A;
+  text-align: left;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.account-dropdown button:hover {
+  background: #F7F4EC;
+  color: #087E80;
+}
+
+.account-divider {
+  height: 1px;
+  background: rgba(18, 59, 58, 0.12);
+  margin: 8px 0;
+}
+
+.account-greeting {
+  padding: 14px 16px;
+  color: #087E80;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+@media (max-width: 600px) {
+  .customer-name-row {
+    grid-template-columns: 1fr;
+  }
+
+  .account-dropdown {
+    width: 210px;
+  }
+}

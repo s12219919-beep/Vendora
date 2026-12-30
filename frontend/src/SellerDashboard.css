@@ -1,0 +1,351 @@
+.seller-store-info {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.seller-store-info > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 12px;
+  background: #E7EFE8;
+  color: #087F78;
+  font-size: 11px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.seller-inventory-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 13px;
+  margin: 0 0 25px;
+}
+
+.seller-inventory-search {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  gap: 11px;
+  min-width: 220px;
+  min-height: 45px;
+  padding: 0 14px;
+  background: #FFFEFA;
+  border: 1px solid #DCDDD2;
+  color: #70827D;
+}
+
+.seller-inventory-search:focus-within {
+  border-color: #087F78;
+}
+
+.seller-inventory-search svg {
+  flex-shrink: 0;
+}
+
+.seller-inventory-search input {
+  width: 100%;
+  min-width: 0;
+  padding: 13px 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: #123B3A;
+  font-size: 13px;
+  font-family: inherit;
+}
+
+.seller-inventory-search input::placeholder {
+  color: #89958E;
+}
+
+.seller-inventory-filter {
+  min-width: 145px;
+  min-height: 45px;
+  padding: 11px 14px;
+  background: #FFFEFA;
+  border: 1px solid #DCDDD2;
+  color: #123B3A;
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.seller-inventory-filter:focus {
+  outline: 1px solid #087F78;
+  border-color: #087F78;
+}
+
+.seller-inventory-count {
+  color: #70827D;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.seller-dashboard .seller-table-wrap {
+  overflow-x: auto;
+  width: 100%;
+  scrollbar-width: thin;
+}
+
+.seller-dashboard .seller-table {
+  min-width: 800px;
+}
+
+.seller-dashboard .seller-product-thumbnail {
+  position: relative;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.seller-product-thumbnail img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.seller-product-thumbnail img[hidden] {
+  display: none;
+}
+
+.seller-dashboard .seller-product-price {
+  color: #087F78;
+  font-weight: 600;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.seller-stock-empty {
+  color: #A34B45;
+  font-weight: 600;
+}
+
+.seller-stock-available {
+  color: #087F78;
+  font-weight: 500;
+}
+
+.seller-dashboard .seller-modal-backdrop {
+  overflow-y: auto;
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+.seller-dashboard .seller-modal {
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  box-sizing: border-box;
+}
+
+.seller-image-preview {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 145px;
+  margin-top: 13px;
+  margin-bottom: 20px;
+  padding: 20px;
+  background: #F7F4EC;
+  border: 1px dashed #C5A66D;
+  color: #A38B60;
+  overflow: hidden;
+}
+
+.seller-image-preview > span {
+  font-size: 11px;
+  text-align: center;
+}
+
+.seller-image-preview img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #F7F4EC;
+}
+
+.seller-image-preview img[hidden] {
+  display: none;
+}
+
+.seller-dashboard button:disabled,
+.seller-access-page button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.seller-dashboard input:disabled,
+.seller-access-page input:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.seller-dashboard button:focus-visible,
+.seller-access-page button:focus-visible {
+  outline: 2px solid #087F78;
+  outline-offset: 3px;
+}
+
+@media (max-width: 650px) {
+  .seller-inventory-toolbar {
+    gap: 10px;
+  }
+
+  .seller-inventory-search {
+    flex-basis: 100%;
+    min-width: 0;
+  }
+
+  .seller-inventory-filter {
+    flex: 1;
+    min-width: 120px;
+  }
+
+  .seller-store-info {
+    gap: 7px;
+  }
+
+  .seller-store-info > span {
+    font-size: 10px;
+    padding: 7px 9px;
+  }
+
+  .seller-dashboard .seller-modal-backdrop {
+    padding: 12px;
+  }
+
+  .seller-dashboard .seller-modal {
+    max-height: calc(100dvh - 24px);
+  }
+
+  .seller-image-preview {
+    min-height: 120px;
+  }
+}
+.seller-dashboard .seller-add-main {
+  min-height: 54px;
+  padding: 16px 25px;
+  font-size: 15px;
+  font-weight: 600;
+  gap: 12px;
+}
+
+.seller-dashboard .seller-add-main svg {
+  width: 21px;
+  height: 21px;
+}
+
+.seller-dashboard-tabs button {
+  font-size: 16px;
+  padding: 17px 24px;
+  gap: 10px;
+}
+
+.seller-dashboard .seller-modal {
+  width: min(720px, 100%);
+  max-width: 720px;
+  padding: 36px;
+}
+
+.seller-dashboard .seller-modal h2 {
+  font-size: 42px;
+  line-height: 1.2;
+}
+
+.seller-dashboard .seller-modal h3 {
+  font-size: 28px;
+}
+
+.seller-dashboard .seller-modal p {
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+.seller-dashboard .seller-modal label {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 1px;
+}
+
+.seller-dashboard .seller-modal input,
+.seller-dashboard .seller-modal select,
+.seller-dashboard .seller-modal textarea {
+  font-size: 16px;
+  min-height: 55px;
+  box-sizing: border-box;
+}
+
+.seller-dashboard .seller-modal button {
+  font-size: 14px;
+}
+
+.seller-dashboard .seller-modal button[type="submit"] {
+  min-height: 54px;
+  padding: 14px 25px;
+}
+
+.seller-dashboard .seller-image-preview {
+  min-height: 180px;
+}
+
+.seller-dashboard .seller-image-preview > span {
+  font-size: 14px;
+}
+
+.seller-dashboard .seller-inventory-search input {
+  font-size: 15px;
+}
+
+.seller-dashboard .seller-inventory-filter {
+  font-size: 14px;
+  min-height: 50px;
+}
+
+.seller-dashboard .seller-inventory-count {
+  font-size: 14px;
+}
+
+.seller-dashboard .seller-table td {
+  font-size: 15px;
+}
+
+.seller-dashboard .seller-table th {
+  font-size: 12px;
+}
+
+.seller-dashboard .seller-stock-empty,
+.seller-dashboard .seller-stock-available,
+.seller-dashboard .seller-product-price {
+  font-size: 15px;
+}
+
+.seller-dashboard .seller-store-info > span {
+  font-size: 13px;
+  padding: 10px 14px;
+}
+
+@media (max-width: 650px) {
+  .seller-dashboard .seller-modal {
+    padding: 22px;
+  }
+
+  .seller-dashboard .seller-modal h2 {
+    font-size: 32px;
+  }
+
+  .seller-dashboard-tabs button {
+    font-size: 14px;
+    padding: 12px 15px;
+  }
+}

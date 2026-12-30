@@ -1,26 +1,47 @@
 const express = require('express');
+require('dotenv').config();
+
 const productRoutes = require('./routes/productRoutes');
 const storeRoutes = require('./routes/storeRoutes');
 const sellerRoutes = require('./routes/sellerRoutes');
-require('dotenv').config();
+const customerRoutes = require('./routes/customerRoutes');
+const cartRoutes = require('./routes/cartRoutes');
+const orderRoutes = require('./routes/orderRoutes');
+const paymentRoutes = require('./routes/paymentRoutes');
+const adminAuthRoutes = require('./routes/adminAuthRoutes');
+const adminRoutes = require('./routes/adminRoutes');
+const requestLogger = require('./middleware/requestLogger');
 
 const db = require('./config/db');
+const { connectRedis } = require('./config/redis');
 
 const app = express();
+
+app.use(requestLogger);
 
 app.use(express.json());
 
 app.use('/api/products', productRoutes);
 app.use('/api/stores', storeRoutes);
 app.use('/api/seller', sellerRoutes);
+app.use('/api/customer', customerRoutes);
+app.use('/api/cart', cartRoutes);
+app.use('/api/orders', orderRoutes);
+app.use('/api/payments', paymentRoutes);
+app.use('/api/admin', adminAuthRoutes);
+app.use('/api/admin', adminRoutes);
 
 app.get('/', (req, res) => {
-    res.json({ message: 'Vendora API is running!' });
+    res.json({
+        message: 'Vendora API is running!'
+    });
 });
 
 app.get('/api/test-db', async (req, res) => {
     try {
-        const [rows] = await db.query('SELECT DATABASE() AS database_name');
+        const [rows] = await db.query(
+            'SELECT DATABASE() AS database_name'
+        );
 
         res.json({
             success: true,
@@ -30,13 +51,24 @@ app.get('/api/test-db', async (req, res) => {
     } catch (error) {
         res.status(500).json({
             success: false,
-            error: error.message
+            message: 'Database connection failed'
         });
     }
 });
 
 const PORT = process.env.PORT || 5000;
 
-app.listen(PORT, () => {
-    console.log(`Vendora server running on port ${PORT}`);
-});
+const startServer = async () => {
+    try {
+        await connectRedis();
+
+        app.listen(PORT, () => {
+            console.log(`Vendora server running on port ${PORT}`);
+        });
+    } catch (error) {
+        console.error('Server startup failed:', error.message);
+        process.exit(1);
+    }
+};
+
+startServer();
