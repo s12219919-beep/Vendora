@@ -1,3 +1,4 @@
+import ProductImage from './ProductImage'
 import { useEffect, useRef, useState } from 'react'
 import {
   Search,
@@ -697,18 +698,7 @@ function SellerOrders({ token }) {
                       key={item.id}
                     >
                       <div className="seller-order-item-image">
-                        <Package size={22} />
-
-                        {item.image_url && (
-                          <img
-                            src={item.image_url}
-                            alt={item.title}
-                            referrerPolicy="no-referrer"
-                            onError={event => {
-                              event.currentTarget.hidden = true
-                            }}
-                          />
-                        )}
+                        <ProductImage product={item} />
                       </div>
 
                       <div className="seller-order-item-name">

@@ -1,3 +1,4 @@
+import ProductImage from './ProductImage'
 import { useEffect, useState } from 'react'
 import {
   LayoutDashboard,
@@ -580,18 +581,7 @@ function AdminDashboard({ token, admin, onLogout, onClose }) {
           <td>
             <div className="admin-product-cell">
               <div className="admin-product-image">
-                {record.image_url ? (
-                  <img
-                    src={record.image_url}
-                    alt={record.title}
-                  />
-                ) : (
-                  <span>
-                    {record.title
-                      ?.charAt(0)
-                      ?.toUpperCase() || 'V'}
-                  </span>
-                )}
+                <ProductImage product={record} />
               </div>
 
               <strong>{record.title}</strong>

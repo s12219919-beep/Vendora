@@ -1,3 +1,4 @@
+import ProductImage from './ProductImage'
 import { useEffect, useMemo, useState } from 'react'
 import {
   ArrowRight,
@@ -574,9 +575,7 @@ function App() {
       )
     }
 
-    const images = selectedProduct.image_url
-      ? [selectedProduct.image_url]
-      : []
+
 
     return (
       <main className="detail-site">
@@ -629,32 +628,17 @@ function App() {
           <div className="detail-product-grid">
             <div className="detail-gallery">
               <div className="detail-thumbnails">
-                {[0, 1, 2].map(item => (
-                  <button className="detail-thumb" key={item}>
-                    {images.length ? (
-                      <img src={images[0]} alt="" />
-                    ) : (
-                      <span>
-                        {selectedProduct.title?.charAt(0) || 'V'}
-                      </span>
-                    )}
-                  </button>
-                ))}
+                <div className="detail-thumb">
+                  <ProductImage product={selectedProduct} />
+                </div>
               </div>
 
               <div className="detail-main-image">
-                {images.length ? (
-                  <img
-                    src={images[0]}
-                    alt={selectedProduct.title}
-                  />
-                ) : (
-                  <div className="detail-image-placeholder">
-                    {selectedProduct.title
-                      ?.charAt(0)
-                      ?.toUpperCase() || 'V'}
-                  </div>
-                )}
+                <ProductImage
+                  product={selectedProduct}
+                  loading="eager"
+                  showLabel
+                />
               </div>
             </div>
 
@@ -1178,20 +1162,11 @@ function App() {
                     />
                   </button>
 
-                  {product.image_url ? (
-                    <img
-                      className="product-image"
-                      src={product.image_url}
-                      alt={product.title}
-                      loading="lazy"
-                    />
-                  ) : (
-                    <div className="product-visual-letter">
-                      {product.title
-                        ?.charAt(0)
-                        ?.toUpperCase() || 'V'}
-                    </div>
-                  )}
+                  <ProductImage
+                    product={product}
+                    className="product-image"
+                    showLabel
+                  />
 
                   <span className="visual-index">
                     V / {String(index + 1).padStart(2, '0')}

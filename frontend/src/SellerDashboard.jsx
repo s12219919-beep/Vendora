@@ -1,3 +1,4 @@
+import ProductImage from './ProductImage'
 import { useRef, useState } from 'react'
 import {
   ArrowLeft,
@@ -23,6 +24,7 @@ import {
 import './App.css'
 import './SellerDashboard.css'
 import SellerOrders from './SellerOrders'
+import SellerSales from './SellerSales'
 import SellerStore from './SellerStore'
 import { Settings as StoreSettingsIcon } from 'lucide-react'
 import SellerRegister from './SellerRegister'
@@ -841,6 +843,16 @@ function SellerDashboard({ onClose }) {
           <nav className="seller-dashboard-tabs">
 
   <button
+    className={activeSection === 'sales' ? 'active' : ''}
+    onClick={() => setActiveSection('sales')}
+    disabled={busy}
+  >
+    <TrendingUp size={18} />
+    Sales Analytics
+  </button>
+
+
+  <button
     className={
       activeSection === 'products' ? 'active' : ''
     }
@@ -875,7 +887,9 @@ function SellerDashboard({ onClose }) {
 
 </nav>
 
-{activeSection === 'store' ? (
+{activeSection === 'sales' ? (
+  <SellerSales token={token} />
+) : activeSection === 'store' ? (
   <SellerStore token={token} />
 ) : activeSection === 'orders' ? (
   <SellerOrders token={token} />
@@ -1111,24 +1125,7 @@ function SellerDashboard({ onClose }) {
                     <tr key={product.id}>
                       <td className="seller-product-name">
                         <span className="seller-product-letter seller-product-thumbnail">
-                          {product.title
-                            ?.charAt(0)
-                            ?.toUpperCase() || 'V'}
-
-                          {product.image_url && (
-                            <img
-                              src={product.image_url}
-                              alt={product.title}
-                              loading="lazy"
-                              referrerPolicy="no-referrer"
-                              onError={event => {
-                                event.currentTarget.hidden = true
-                              }}
-                              onLoad={event => {
-                                event.currentTarget.hidden = false
-                              }}
-                            />
-                          )}
+                          <ProductImage product={product} />
                         </span>
 
                         <strong>{product.title}</strong>

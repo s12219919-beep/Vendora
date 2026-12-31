@@ -27,6 +27,8 @@ const {
     updateSellerStore
 } = require('../controllers/sellerStoreController');
 
+const { getSellerSales } = require('../controllers/sellerSalesController');
+
 const sellerAuth = require('../middleware/sellerAuth');
 
 router.post('/register', registerSellerStore);
@@ -50,6 +52,8 @@ router.post('/products', sellerAuth, createSellerProduct);
 router.put('/products/:id', sellerAuth, updateSellerProduct);
 
 router.delete('/products/:id', sellerAuth, deleteSellerProduct);
+
+router.get('/sales', sellerAuth, getSellerSales);
 
 router.get('/orders', sellerAuth, getSellerOrders);
 

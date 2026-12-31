@@ -1,3 +1,4 @@
+import ProductImage from './ProductImage'
 
 import { useCallback, useEffect, useState } from 'react'
 import {
@@ -241,16 +242,7 @@ function Cart({ token, onClose, onCartChange, onCheckout }) {
                 >
                   <div className="customer-cart-product">
                     <div className="customer-cart-image">
-                      {item.image_url ? (
-                        <img
-                          src={item.image_url}
-                          alt={item.title}
-                        />
-                      ) : (
-                        <span>
-                          {item.title?.charAt(0)?.toUpperCase() || 'V'}
-                        </span>
-                      )}
+                      <ProductImage product={item} />
                     </div>
 
                     <div className="customer-cart-product-info">
