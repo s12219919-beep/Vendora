@@ -87,6 +87,9 @@ const searchElasticsearch = async (search, storeId) => {
                 minimum_should_match: 1
             }
         }
+    }, {
+        requestTimeout: 800,
+        maxRetries: 0
     });
 
     const ids = result.hits.hits.map(hit =>
@@ -316,5 +319,7 @@ const getProductById = async (req, res) => {
 
 module.exports = {
     getProducts,
-    getProductById
+    getProductById,
+    searchElasticsearch,
+    searchMySQL
 };

@@ -29,6 +29,7 @@ const requestLogger = (req, res, next) => {
         const log = {
             '@timestamp': new Date().toISOString(),
             service: 'vendora-backend',
+            database: process.env.DB_NAME || 'unknown',
             method: req.method,
             endpoint,
             status_code: statusCode,
@@ -47,7 +48,8 @@ const requestLogger = (req, res, next) => {
 
         elasticsearch.index(
             {
-                index: 'vendora-api-logs',
+                index: process.env.ELASTICSEARCH_LOGS_INDEX ||
+                    'vendora-api-logs',
                 document: log
             },
             {
