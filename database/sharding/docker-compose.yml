@@ -1,0 +1,52 @@
+name: vendora-sharding
+
+x-mysql-common: &mysql-common
+  image: mysql:8.4@sha256:40cbe63f35f4ebcf8261d4bf3eceabce8a7d0043fef38b36315206a0c91a60ea
+  restart: unless-stopped
+  mem_limit: 768m
+  environment:
+    MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Required}
+    MYSQL_DATABASE: vendora_shard
+  healthcheck:
+    test:
+      - CMD-SHELL
+      - MYSQL_PWD="$$MYSQL_ROOT_PASSWORD" mysqladmin ping -h 127.0.0.1 --silent
+    interval: 10s
+    timeout: 5s
+    retries: 15
+    start_period: 60s
+
+services:
+  shard0:
+    <<: *mysql-common
+    container_name: vendora-shard-0
+    ports:
+      - "127.0.0.1:3307:3306"
+    command:
+      - --server-id=101
+      - --gtid-mode=ON
+      - --enforce-gtid-consistency=ON
+      - --log-bin=mysql-bin
+      - --innodb-buffer-pool-size=128M
+      - --max-connections=40
+    volumes:
+      - shard0_data:/var/lib/mysql
+
+  shard1:
+    <<: *mysql-common
+    container_name: vendora-shard-1
+    ports:
+      - "127.0.0.1:3308:3306"
+    command:
+      - --server-id=102
+      - --gtid-mode=ON
+      - --enforce-gtid-consistency=ON
+      - --log-bin=mysql-bin
+      - --innodb-buffer-pool-size=128M
+      - --max-connections=40
+    volumes:
+      - shard1_data:/var/lib/mysql
+
+volumes:
+  shard0_data:
+  shard1_data:

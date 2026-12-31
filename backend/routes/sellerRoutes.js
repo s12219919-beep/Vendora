@@ -69,4 +69,22 @@ router.get('/store', sellerAuth, getSellerStore);
 
 router.put('/store', sellerAuth, updateSellerStore);
 
+
+const {
+    getShardedSellerCatalog,
+    getShardedSellerProduct
+} = require('../controllers/shardingController');
+
+router.get(
+    '/sharding/catalog',
+    sellerAuth,
+    getShardedSellerCatalog
+);
+
+router.get(
+    '/sharding/catalog/:id',
+    sellerAuth,
+    getShardedSellerProduct
+);
+
 module.exports = router;

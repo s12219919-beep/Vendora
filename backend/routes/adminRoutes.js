@@ -21,4 +21,14 @@ router.get('/products', getProducts);
 router.get('/orders', getOrders);
 router.get('/payments', getPayments);
 
+
+const {
+    getShardedCatalogSummary
+} = require('../controllers/shardingController');
+
+router.get(
+    '/sharding/catalog-summary',
+    getShardedCatalogSummary
+);
+
 module.exports = router;
