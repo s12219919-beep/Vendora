@@ -1,0 +1,19 @@
+{
+  "settings": {
+    "number_of_shards": 1,
+    "number_of_replicas": 0
+  },
+  "mappings": {
+    "properties": {
+      "@timestamp": {"type": "date"},
+      "service": {"type": "keyword"},
+      "database": {"type": "keyword"},
+      "method": {"type": "keyword"},
+      "endpoint": {"type": "keyword"},
+      "status_code": {"type": "integer"},
+      "response_time_ms": {"type": "float"},
+      "level": {"type": "keyword"},
+      "message": {"type": "text"}
+    }
+  }
+}
