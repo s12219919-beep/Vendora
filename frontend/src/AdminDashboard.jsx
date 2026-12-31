@@ -193,6 +193,9 @@ function StatCard({ icon: Icon, label, value, description }) {
 }
 
 function AdminDashboard({ token, admin, onLogout, onClose }) {
+  const [dataFreshness, setDataFreshness] =
+    useState(null)
+
   const [activeSection, setActiveSection] =
     useState('overview')
 
@@ -318,6 +321,17 @@ function AdminDashboard({ token, admin, onLogout, onClose }) {
         if (controller.signal.aborted) {
           return
         }
+
+        const asOf = response.headers.get('X-Data-As-Of')
+
+        setDataFreshness(
+          asOf
+            ? {
+                section: activeSection,
+                asOf
+              }
+            : null
+        )
 
         if (activeSection === 'overview') {
           setDashboard(data)
@@ -878,6 +892,24 @@ function AdminDashboard({ token, admin, onLogout, onClose }) {
               <p>
                 {sectionDescriptions[activeSection]}
               </p>
+
+              {!loading &&
+                !error &&
+                dataFreshness?.section === activeSection &&
+                dataFreshness.asOf && (
+                  <small className="admin-data-freshness">
+                    {activeSection === 'overview'
+                      ? 'Statistics as of: '
+                      : 'Record count as of: '}
+
+                    {new Date(
+                      dataFreshness.asOf
+                    ).toLocaleString('en-GB', {
+                      dateStyle: 'medium',
+                      timeStyle: 'medium'
+                    })}
+                  </small>
+                )}
             </div>
 
             <button
@@ -1258,7 +1290,18 @@ function AdminDashboard({ token, admin, onLogout, onClose }) {
                       setSearchInput(event.target.value)
                     }}
                     placeholder={
-                      `Search ${activeSection}...`
+                      activeSection === 'orders'
+                        ? 'Search or =order number'
+                        : activeSection === 'payments'
+                          ? 'Search or =payment reference'
+                          : `Search ${activeSection}...`
+                    }
+                    title={
+                      activeSection === 'orders'
+                        ? 'Use = followed by an exact order number for indexed search'
+                        : activeSection === 'payments'
+                          ? 'Use = followed by an exact payment reference for indexed search'
+                          : undefined
                     }
                   />
                 </label>

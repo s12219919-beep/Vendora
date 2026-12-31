@@ -14,6 +14,7 @@ const requestLogger = require('./middleware/requestLogger');
 
 const db = require('./config/db');
 const { connectRedis } = require('./config/redis');
+const { warmAdminCache } = require('./controllers/adminController');
 
 const app = express();
 
@@ -58,9 +59,36 @@ app.get('/api/test-db', async (req, res) => {
 
 const PORT = process.env.PORT || 5000;
 
+let warmingAdminCache = false;
+
+const refreshAdminCaches = async () => {
+    if (warmingAdminCache) return;
+
+    warmingAdminCache = true;
+
+    try {
+        const results = await warmAdminCache();
+
+        if (results.some(value => !value.endsWith('=HIT'))) {
+            console.log('Admin cache:', results.join(', '));
+        }
+    } catch (error) {
+        console.warn('Admin cache refresh failed:', error.message);
+    } finally {
+        warmingAdminCache = false;
+    }
+};
+
 const startServer = async () => {
     try {
         await connectRedis();
+
+        if (process.env.ADMIN_CACHE_PREWARM !== 'false') {
+            console.log('Preparing admin cache...');
+            await refreshAdminCaches();
+
+            setInterval(refreshAdminCaches, 30000).unref();
+        }
 
         app.listen(PORT, () => {
             console.log(`Vendora server running on port ${PORT}`);
