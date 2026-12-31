@@ -1,0 +1,49 @@
+.vendora-category-image {
+  display: block;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  container-type: size;
+  background: #ebe4d8;
+  z-index: 1;
+}
+
+.vendora-category-tile {
+  display: block;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100cqw, 100cqh);
+  height: max(100cqw, 100cqh);
+  transform: translate(-50%, -50%);
+  background-image: url('/images/category-atlas.png');
+  background-size: 400% 400%;
+  background-repeat: no-repeat;
+}
+
+.vendora-category-image.product-image {
+  padding: 0;
+}
+
+.vendora-category-label {
+  position: absolute;
+  bottom: 10px;
+  left: 10px;
+  padding: 4px 8px;
+  font: 500 10px / 1.4 Arial, sans-serif;
+  color: #153b3b;
+  background: rgba(255, 255, 255, .9);
+  border-radius: 3px;
+  z-index: 1;
+}
+
+.detail-main-image .vendora-category-tile {
+  width: min(100cqw, 100cqh);
+  height: min(100cqw, 100cqh);
+}
+
+.seller-product-thumbnail .vendora-category-image {
+  position: absolute;
+  inset: 0;
+}

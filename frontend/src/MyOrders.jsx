@@ -1,3 +1,4 @@
+import ProductImage from './ProductImage'
 import { useEffect, useRef, useState } from 'react'
 import {
   ArrowLeft,
@@ -738,18 +739,7 @@ function MyOrders({ token, customer, onClose }) {
                                     key={item.id}
                                   >
                                     <div className="myorders-product-image">
-                                      {item.image_url ? (
-                                        <img
-                                          src={item.image_url}
-                                          alt={item.title}
-                                        />
-                                      ) : (
-                                        <span>
-                                          {item.title
-                                            ?.charAt(0)
-                                            ?.toUpperCase() || 'V'}
-                                        </span>
-                                      )}
+                                      <ProductImage product={item} />
                                     </div>
 
                                     <div className="myorders-product-info">
