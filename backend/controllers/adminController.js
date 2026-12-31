@@ -1,4 +1,5 @@
 const db = require('../config/db');
+const { getOrLoad } = require('../services/adminCacheService');
 
 const getPagination = query => {
     const page = Math.max(
@@ -33,115 +34,141 @@ const handleError = (res, error, message) => {
     });
 };
 
+const loadDashboardStats = async () => {
+    const [
+        [tenants],
+        [stores],
+        [products],
+        [customers],
+        [customerAccounts],
+        [paymentGroups],
+        [orderStatuses],
+        [recentOrders]
+    ] = await Promise.all([
+        db.query(
+            'SELECT COUNT(*) AS total FROM tenants'
+        ),
+        db.query(
+            'SELECT COUNT(*) AS total FROM stores'
+        ),
+        db.query(
+            `SELECT
+                COUNT(*) AS total,
+                COALESCE(SUM(is_active = 1), 0) AS active,
+                COALESCE(SUM(stock_qty = 0), 0) AS out_of_stock
+             FROM products`
+        ),
+        db.query(
+            'SELECT COUNT(*) AS total FROM customers'
+        ),
+        db.query(
+            'SELECT COUNT(*) AS total FROM customer_accounts'
+        ),
+        db.query(
+            `SELECT
+                status,
+                currency,
+                SUM(amount) AS total,
+                COUNT(*) AS payment_count
+             FROM payments
+             GROUP BY status, currency
+             ORDER BY status, currency`
+        ),
+        db.query(
+            `SELECT
+                status,
+                COUNT(*) AS total
+             FROM orders
+             GROUP BY status`
+        ),
+        db.query(
+            `SELECT
+                o.id,
+                o.order_number,
+                o.status,
+                o.total,
+                o.currency,
+                o.created_at,
+                s.name AS store_name
+             FROM orders o
+             STRAIGHT_JOIN stores s
+                ON s.id = o.store_id
+                AND s.tenant_id = o.tenant_id
+             ORDER BY o.id DESC
+             LIMIT 10`
+        )
+    ]);
+
+    const totalOrders = orderStatuses.reduce(
+        (sum, row) => sum + Number(row.total),
+        0
+    );
+
+    const totalPayments = paymentGroups.reduce(
+        (sum, row) => sum + Number(row.payment_count),
+        0
+    );
+
+    const paymentCount = status => paymentGroups
+        .filter(row => row.status === status)
+        .reduce(
+            (sum, row) => sum + Number(row.payment_count),
+            0
+        );
+
+    const revenue = paymentGroups
+        .filter(row => row.status === 'captured')
+        .map(({ currency, total, payment_count }) => ({
+            currency,
+            total,
+            payment_count
+        }));
+
+    return {
+        success: true,
+        stats: {
+            total_tenants: Number(tenants[0].total),
+            total_stores: Number(stores[0].total),
+            total_products: Number(products[0].total),
+            active_products: Number(products[0].active),
+            out_of_stock_products: Number(
+                products[0].out_of_stock
+            ),
+            total_customers: Number(customers[0].total),
+            registered_customers: Number(
+                customerAccounts[0].total
+            ),
+            total_orders: totalOrders,
+            total_payments: totalPayments,
+            captured_payments: paymentCount('captured'),
+            failed_payments: paymentCount('failed'),
+            refunded_payments: paymentCount('refunded')
+        },
+        revenue,
+        order_statuses: orderStatuses,
+        recent_orders: recentOrders
+    };
+
+};
+
 const getStats = async (req, res) => {
     try {
-        const [
-            [tenants],
-            [stores],
-            [products],
-            [customers],
-            [customerAccounts],
-            [orders],
-            [payments],
-            [revenue],
-            [orderStatuses],
-            [recentOrders]
-        ] = await Promise.all([
-            db.query(
-                'SELECT COUNT(*) AS total FROM tenants'
-            ),
-            db.query(
-                'SELECT COUNT(*) AS total FROM stores'
-            ),
-            db.query(
-                `SELECT
-                    COUNT(*) AS total,
-                    COALESCE(SUM(is_active = 1), 0) AS active,
-                    COALESCE(SUM(stock_qty = 0), 0) AS out_of_stock
-                 FROM products`
-            ),
-            db.query(
-                'SELECT COUNT(*) AS total FROM customers'
-            ),
-            db.query(
-                'SELECT COUNT(*) AS total FROM customer_accounts'
-            ),
-            db.query(
-                'SELECT COUNT(*) AS total FROM orders'
-            ),
-            db.query(
-                `SELECT
-                    COUNT(*) AS total,
-                    COALESCE(SUM(status = 'captured'), 0) AS captured,
-                    COALESCE(SUM(status = 'failed'), 0) AS failed,
-                    COALESCE(SUM(status = 'refunded'), 0) AS refunded
-                 FROM payments`
-            ),
-            db.query(
-                `SELECT
-                    currency,
-                    SUM(amount) AS total,
-                    COUNT(*) AS payment_count
-                 FROM payments
-                 WHERE status = 'captured'
-                 GROUP BY currency
-                 ORDER BY currency`
-            ),
-            db.query(
-                `SELECT
-                    status,
-                    COUNT(*) AS total
-                 FROM orders
-                 GROUP BY status`
-            ),
-            db.query(
-                `SELECT
-                    o.id,
-                    o.order_number,
-                    o.status,
-                    o.total,
-                    o.currency,
-                    o.created_at,
-                    s.name AS store_name
-                 FROM orders o
-                 JOIN stores s
-                    ON s.id = o.store_id
-                    AND s.tenant_id = o.tenant_id
-                 ORDER BY o.id DESC
-                 LIMIT 10`
-            )
-        ]);
+        const result = await getOrLoad(
+            'dashboard',
+            loadDashboardStats,
+            60,
+            600
+        );
 
-        return res.json({
-            success: true,
-            stats: {
-                total_tenants: Number(tenants[0].total),
-                total_stores: Number(stores[0].total),
-                total_products: Number(products[0].total),
-                active_products: Number(products[0].active),
-                out_of_stock_products: Number(
-                    products[0].out_of_stock
-                ),
-                total_customers: Number(customers[0].total),
-                registered_customers: Number(
-                    customerAccounts[0].total
-                ),
-                total_orders: Number(orders[0].total),
-                total_payments: Number(payments[0].total),
-                captured_payments: Number(
-                    payments[0].captured
-                ),
-                failed_payments: Number(
-                    payments[0].failed
-                ),
-                refunded_payments: Number(
-                    payments[0].refunded
-                )
-            },
-            revenue,
-            order_statuses: orderStatuses,
-            recent_orders: recentOrders
-        });
+        res.set('X-Cache', result.cacheStatus);
+        res.set(
+            'X-Data-As-Of',
+            new Date(result.generatedAt).toISOString()
+        );
+
+        res.set('Cache-Control', 'no-store');
+
+        return res.json(result.value);
 
     } catch (error) {
         return handleError(
@@ -370,7 +397,7 @@ const getProducts = async (req, res) => {
                 s.name AS store_name,
                 s.currency
              FROM products p
-             JOIN stores s
+             ${where ? 'JOIN' : 'STRAIGHT_JOIN'} stores s
                 ON s.id = p.store_id
                 AND s.tenant_id = p.tenant_id
              ${where}
@@ -401,6 +428,30 @@ const getProducts = async (req, res) => {
     }
 };
 
+const loadOrderCounts = async () => {
+    const [rows] = await db.query(`SELECT o.status, COUNT(*) AS total
+             FROM orders o
+             JOIN stores s
+                ON s.id = o.store_id
+                AND s.tenant_id = o.tenant_id
+             JOIN customers c
+                ON c.id = o.customer_id
+                AND c.store_id = o.store_id
+                AND c.tenant_id = o.tenant_id
+             GROUP BY o.status`);
+    return rows;
+};
+
+const loadPaymentCounts = async () => {
+    const [rows] = await db.query(`SELECT p.status, COUNT(*) AS total
+             FROM payments p
+             JOIN orders o
+                ON o.id = p.order_id
+                AND o.tenant_id = p.tenant_id
+             GROUP BY p.status`);
+    return rows;
+};
+
 const getOrders = async (req, res) => {
     try {
         const { page, limit, offset } =
@@ -422,7 +473,11 @@ const getOrders = async (req, res) => {
         const conditions = [];
         const params = [];
 
-        if (search) {
+        if (search.startsWith('=')) {
+            conditions.push('o.order_number = ?');
+            params.push(search.slice(1).trim());
+
+        } else if (search) {
             conditions.push(
                 `(o.order_number LIKE ?
                   OR c.email LIKE ?
@@ -443,8 +498,11 @@ const getOrders = async (req, res) => {
             ? `WHERE ${conditions.join(' AND ')}`
             : '';
 
-        const [count] = await db.query(
-            `SELECT COUNT(*) AS total
+        let total;
+
+        if (search) {
+            const [count] = await db.query(
+                `SELECT COUNT(*) AS total
              FROM orders o
              JOIN stores s
                 ON s.id = o.store_id
@@ -454,8 +512,42 @@ const getOrders = async (req, res) => {
                 AND c.store_id = o.store_id
                 AND c.tenant_id = o.tenant_id
              ${where}`,
-            params
-        );
+                params
+            );
+
+            total = Number(count[0].total);
+
+            res.set('X-Count-Cache', 'BYPASS');
+
+        } else {
+            const result = await getOrLoad(
+                'orders-counts',
+                loadOrderCounts,
+                300,
+                1800
+            );
+
+            total = result.value.reduce(
+                (sum, row) => {
+                    if (
+                        !validStatuses.includes(status) ||
+                        row.status === status
+                    ) {
+                        return sum + Number(row.total);
+                    }
+                    return sum;
+                },
+                0
+            );
+
+            res.set('X-Count-Cache', result.cacheStatus);
+            res.set(
+                'X-Data-As-Of',
+                new Date(result.generatedAt).toISOString()
+            );
+        }
+
+        res.set('Cache-Control', 'no-store');
 
         const [orders] = await db.query(
             `SELECT
@@ -478,10 +570,10 @@ const getOrders = async (req, res) => {
                 ) AS customer_name,
                 c.email AS customer_email
              FROM orders o
-             JOIN stores s
+             ${search ? 'JOIN' : 'STRAIGHT_JOIN'} stores s
                 ON s.id = o.store_id
                 AND s.tenant_id = o.tenant_id
-             JOIN customers c
+             ${search ? 'JOIN' : 'STRAIGHT_JOIN'} customers c
                 ON c.id = o.customer_id
                 AND c.store_id = o.store_id
                 AND c.tenant_id = o.tenant_id
@@ -490,8 +582,6 @@ const getOrders = async (req, res) => {
              LIMIT ? OFFSET ?`,
             [...params, limit, offset]
         );
-
-        const total = Number(count[0].total);
 
         return res.json({
             success: true,
@@ -531,7 +621,11 @@ const getPayments = async (req, res) => {
         const conditions = [];
         const params = [];
 
-        if (search) {
+        if (search.startsWith('=')) {
+            conditions.push('p.provider_ref = ?');
+            params.push(search.slice(1).trim());
+
+        } else if (search) {
             conditions.push(
                 `(o.order_number LIKE ?
                   OR p.provider_ref LIKE ?)`
@@ -551,15 +645,52 @@ const getPayments = async (req, res) => {
             ? `WHERE ${conditions.join(' AND ')}`
             : '';
 
-        const [count] = await db.query(
-            `SELECT COUNT(*) AS total
+        let total;
+
+        if (search) {
+            const [count] = await db.query(
+                `SELECT COUNT(*) AS total
              FROM payments p
              JOIN orders o
                 ON o.id = p.order_id
                 AND o.tenant_id = p.tenant_id
              ${where}`,
-            params
-        );
+                params
+            );
+
+            total = Number(count[0].total);
+
+            res.set('X-Count-Cache', 'BYPASS');
+
+        } else {
+            const result = await getOrLoad(
+                'payments-counts',
+                loadPaymentCounts,
+                300,
+                1800
+            );
+
+            total = result.value.reduce(
+                (sum, row) => {
+                    if (
+                        !validStatuses.includes(status) ||
+                        row.status === status
+                    ) {
+                        return sum + Number(row.total);
+                    }
+                    return sum;
+                },
+                0
+            );
+
+            res.set('X-Count-Cache', result.cacheStatus);
+            res.set(
+                'X-Data-As-Of',
+                new Date(result.generatedAt).toISOString()
+            );
+        }
+
+        res.set('Cache-Control', 'no-store');
 
         const [payments] = await db.query(
             `SELECT
@@ -575,7 +706,7 @@ const getPayments = async (req, res) => {
                 o.order_number,
                 o.status AS order_status
              FROM payments p
-             JOIN orders o
+             ${search ? 'JOIN' : 'STRAIGHT_JOIN'} orders o
                 ON o.id = p.order_id
                 AND o.tenant_id = p.tenant_id
              ${where}
@@ -583,8 +714,6 @@ const getPayments = async (req, res) => {
              LIMIT ? OFFSET ?`,
             [...params, limit, offset]
         );
-
-        const total = Number(count[0].total);
 
         return res.json({
             success: true,
@@ -606,7 +735,32 @@ const getPayments = async (req, res) => {
     }
 };
 
+const warmAdminCache = async () => {
+    const results = [];
+
+    const tasks = [
+        ['dashboard', loadDashboardStats, 60, 600],
+        ['orders-counts', loadOrderCounts, 300, 1800],
+        ['payments-counts', loadPaymentCounts, 300, 1800]
+    ];
+
+    for (const [name, loader, fresh, retention] of tasks) {
+        const result = await getOrLoad(
+            name,
+            loader,
+            fresh,
+            retention,
+            true
+        );
+
+        results.push(`${name}=${result.cacheStatus}`);
+    }
+
+    return results;
+};
+
 module.exports = {
+    warmAdminCache,
     getStats,
     getCustomers,
     getStores,
