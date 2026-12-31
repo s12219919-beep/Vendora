@@ -1,0 +1,42 @@
+{
+  "settings": {
+    "number_of_shards": 1,
+    "number_of_replicas": 0
+  },
+  "mappings": {
+    "dynamic": "strict",
+    "properties": {
+      "@timestamp": {"type": "date"},
+      "database": {"type": "keyword"},
+      "scope": {"type": "keyword"},
+      "service": {"type": "keyword"},
+      "mysql_version": {"type": "keyword"},
+      "uptime_seconds": {"type": "long"},
+      "threads_connected": {"type": "long"},
+      "threads_running": {"type": "long"},
+      "max_connections": {"type": "long"},
+      "max_used_connections": {"type": "long"},
+      "connection_usage_pct": {"type": "double"},
+      "connections_total": {"type": "long"},
+      "aborted_connections": {"type": "long"},
+      "questions_total": {"type": "long"},
+      "queries_per_second": {"type": "double"},
+      "slow_queries_total": {"type": "long"},
+      "slow_queries_delta": {"type": "long"},
+      "deadlocks_total": {"type": "long"},
+      "deadlocks_delta": {"type": "long"},
+      "current_lock_waits": {"type": "long"},
+      "lock_waits_total": {"type": "long"},
+      "lock_wait_time_ms": {"type": "long"},
+      "lock_wait_relationships": {"type": "long"},
+      "buffer_pool_size_bytes": {"type": "long"},
+      "buffer_pool_pages_total": {"type": "long"},
+      "buffer_pool_pages_free": {"type": "long"},
+      "buffer_pool_pages_dirty": {"type": "long"},
+      "buffer_pool_read_requests": {"type": "long"},
+      "buffer_pool_reads": {"type": "long"},
+      "buffer_pool_hit_pct": {"type": "double"},
+      "sample_interval_seconds": {"type": "double"}
+    }
+  }
+}
