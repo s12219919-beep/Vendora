@@ -1,5 +1,10 @@
 
 const db = require('../config/db');
+const {
+    isRetryableTransactionError,
+    withTransactionRetry
+} = require('../services/transactionRetry');
+
 const { redis } = require('../config/redis');
 const { randomBytes, createHash } = require('crypto');
 const {
@@ -20,9 +25,10 @@ const parseResponse = value => {
         : value;
 };
 
-const createOrder = async (req, res) => {
+const createOrder = withTransactionRetry('checkout', async (req, res) => {
     let connection;
     let transactionStarted = false;
+    let commitStarted = false;
 
     try {
         const accountId = req.customer.id;
@@ -136,6 +142,8 @@ const createOrder = async (req, res) => {
                 fail(409, 'Checkout request is incomplete');
             }
 
+            commitStarted = true;
+
             await connection.commit();
             transactionStarted = false;
 
@@ -164,34 +172,39 @@ const createOrder = async (req, res) => {
             [accountId, request_key, requestHash]
         );
 
-        const productIds = requestedItems.map(
-            item => item.product_id
-        );
+        // Lock product rows in ascending numeric ID order.
+        const productIds = requestedItems
+            .map(item => item.product_id)
+            .sort((a, b) =>
+                BigInt(a) < BigInt(b) ? -1 :
+                BigInt(a) > BigInt(b) ? 1 : 0
+            );
 
-        const placeholders = productIds
-            .map(() => '?')
-            .join(',');
+        const products = [];
 
-        const [products] = await connection.query(
-            `SELECT
-                p.id,
-                p.tenant_id,
-                p.store_id,
-                p.title,
-                p.price,
-                p.stock_qty,
-                p.is_active,
-                s.name AS store_name,
-                s.currency
-             FROM products p
-             JOIN stores s
-                ON s.id = p.store_id
-                AND s.tenant_id = p.tenant_id
-             WHERE p.id IN (${placeholders})
-             ORDER BY p.id
-             FOR UPDATE`,
-            productIds
-        );
+        for (const productId of productIds) {
+            const [rows] = await connection.query(
+                `SELECT
+                    p.id,
+                    p.tenant_id,
+                    p.store_id,
+                    p.title,
+                    p.price,
+                    p.stock_qty,
+                    p.is_active,
+                    s.name AS store_name,
+                    s.currency
+                 FROM products p
+                 JOIN stores s
+                    ON s.id = p.store_id
+                    AND s.tenant_id = p.tenant_id
+                 WHERE p.id = ?
+                 FOR UPDATE`,
+                [productId]
+            );
+
+            products.push(...rows);
+        }
 
         if (products.length !== requestedItems.length) {
             fail(409, 'Some products are no longer available');
@@ -450,11 +463,24 @@ const createOrder = async (req, res) => {
             ]
         );
 
+        commitStarted = true;
+
         await connection.commit();
-        await syncProductsSafely(
-    items.map(item => item.product_id)
-);
         transactionStarted = false;
+
+        connection.release();
+        connection = null;
+
+        try {
+            await syncProductsSafely(
+                requestedItems.map(item => item.product_id)
+            );
+        } catch (error) {
+            console.error(
+                'Post-commit search synchronization failed:',
+                error.message
+            );
+        }
 
         let cartCleared = false;
 
@@ -499,12 +525,30 @@ const createOrder = async (req, res) => {
         });
 
     } catch (error) {
+        let rolledBack = false;
+
         if (connection && transactionStarted) {
             try {
                 await connection.rollback();
+                rolledBack = true;
             } catch (rollbackError) {
-                console.error(rollbackError.message);
+                console.error(
+                    'Transaction rollback failed:',
+                    rollbackError.message
+                );
+
+                connection.destroy();
+                connection = null;
             }
+        }
+
+        if (
+            rolledBack &&
+            !commitStarted &&
+            isRetryableTransactionError(error)
+        ) {
+            error.transactionRolledBack = true;
+            throw error;
         }
 
         console.error('Create order error:', error.message);
@@ -521,7 +565,7 @@ const createOrder = async (req, res) => {
             connection.release();
         }
     }
-};
+});
 
 const getMyOrders = async (req, res) => {
     try {

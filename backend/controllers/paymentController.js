@@ -1,4 +1,9 @@
 const db = require('../config/db');
+const {
+    isRetryableTransactionError,
+    withTransactionRetry
+} = require('../services/transactionRetry');
+
 const { randomUUID } = require('crypto');
 
 const fail = (status, message) => {
@@ -7,9 +12,10 @@ const fail = (status, message) => {
     throw error;
 };
 
-const simulatePayment = async (req, res) => {
+const simulatePayment = withTransactionRetry('payment', async (req, res) => {
     let connection;
     let transactionStarted = false;
+    let commitStarted = false;
 
     try {
         const accountId = req.customer.id;
@@ -89,6 +95,7 @@ const simulatePayment = async (req, res) => {
             ) &&
             existingPayments.length > 0
         ) {
+            commitStarted = true;
             await connection.commit();
             transactionStarted = false;
 
@@ -165,6 +172,8 @@ const simulatePayment = async (req, res) => {
             orderStatus = 'paid';
         }
 
+        commitStarted = true;
+
         await connection.commit();
         transactionStarted = false;
 
@@ -198,15 +207,30 @@ const simulatePayment = async (req, res) => {
         });
 
     } catch (error) {
+        let rolledBack = false;
+
         if (connection && transactionStarted) {
             try {
                 await connection.rollback();
+                rolledBack = true;
             } catch (rollbackError) {
                 console.error(
-                    'Payment rollback error:',
+                    'Transaction rollback failed:',
                     rollbackError.message
                 );
+
+                connection.destroy();
+                connection = null;
             }
+        }
+
+        if (
+            rolledBack &&
+            !commitStarted &&
+            isRetryableTransactionError(error)
+        ) {
+            error.transactionRolledBack = true;
+            throw error;
         }
 
         console.error(
@@ -226,7 +250,7 @@ const simulatePayment = async (req, res) => {
             connection.release();
         }
     }
-};
+});
 
 const getOrderPayments = async (req, res) => {
     try {
