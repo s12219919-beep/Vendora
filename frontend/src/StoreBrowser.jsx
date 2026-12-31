@@ -160,6 +160,8 @@ export default function StoreBrowser({ selectedStore, onSelect }) {
 
             <input
               type="search"
+              id="store-search"
+              name="store_search"
               aria-label="Find a store"
               placeholder="Find a store..."
               value={query}
@@ -169,6 +171,8 @@ export default function StoreBrowser({ selectedStore, onSelect }) {
           </div>
 
           <select
+            id="store-select"
+            name="store_id"
             aria-label="Select a store"
             value={selectedId}
             disabled={loading || Boolean(error)}
