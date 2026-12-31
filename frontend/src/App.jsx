@@ -1,4 +1,5 @@
 import ProductImage from './ProductImage'
+import StoreBrowser from './StoreBrowser'
 import { useEffect, useMemo, useState } from 'react'
 import {
   ArrowRight,
@@ -9,7 +10,6 @@ import {
   Menu,
   X,
   Sparkles,
-  SlidersHorizontal,
   Heart,
   Package,
   Store,
@@ -28,6 +28,11 @@ import AdminDashboard from './AdminDashboard'
 function App() {
   const [products, setProducts] = useState([])
   const [search, setSearch] = useState('')
+  const [selectedStore, setSelectedStore] = useState(null)
+
+  const selectedStoreId = selectedStore
+    ? String(selectedStore.id)
+    : ''
   const [activeCategory, setActiveCategory] = useState('All')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -59,13 +64,15 @@ function App() {
   useEffect(() => {
     const controller = new AbortController()
 
+    setLoading(true)
+    setError('')
+
     const timer = setTimeout(async () => {
       try {
-        setLoading(true)
-        setError('')
 
         const params = new URLSearchParams()
         if (search.trim()) params.set('search', search.trim())
+        if (selectedStoreId) params.set('store_id', selectedStoreId)
 
         const response = await fetch(`/api/products?${params}`, {
           signal: controller.signal
@@ -74,7 +81,9 @@ function App() {
         if (!response.ok) throw new Error('Could not load products')
 
         const data = await response.json()
-        setProducts(data.products || [])
+        if (!controller.signal.aborted) {
+          setProducts(data.products || [])
+        }
       } catch (err) {
         if (err.name !== 'AbortError') {
           setError('We couldn’t load the products. Please check the server.')
@@ -82,13 +91,13 @@ function App() {
       } finally {
         if (!controller.signal.aborted) setLoading(false)
       }
-    }, 350)
+    }, search.trim() ? 350 : 0)
 
     return () => {
       clearTimeout(timer)
       controller.abort()
     }
-  }, [search, refreshKey])
+  }, [search, refreshKey, selectedStoreId])
 
   useEffect(() => {
     if (
@@ -241,6 +250,21 @@ function App() {
     setDetailTab('Description')
     setCartMessage('')
     setCartError('')
+  }
+
+  const chooseStore = (store, scrollToShop = false) => {
+    closeProductDetails()
+    setSelectedStore(store)
+    setSearch('')
+    setActiveCategory('All')
+
+    if (scrollToShop) {
+      requestAnimationFrame(() => {
+        document.getElementById('shop')?.scrollIntoView({
+          behavior: 'auto'
+        })
+      })
+    }
   }
 
   const openCart = () => {
@@ -650,7 +674,20 @@ function App() {
               <h1>{selectedProduct.title}</h1>
 
               <p className="detail-store">
-                Sold by {selectedProduct.store_name || 'Vendora Marketplace'}
+                Sold by {' '}
+                {selectedProduct.store_id ? (
+                  <button
+                    type="button"
+                    className="store-link"
+                    onClick={() => chooseStore({
+                      id: selectedProduct.store_id,
+                      name: selectedProduct.store_name,
+                      currency: selectedProduct.currency
+                    }, true)}
+                  >
+                    {selectedProduct.store_name || 'View store'}
+                  </button>
+                ) : 'Vendora Marketplace'}
               </p>
 
               <div className="detail-price">
@@ -1063,7 +1100,11 @@ function App() {
               Explore the <em>collection.</em>
             </h2>
 
-            <p>Good finds are closer than you think.</p>
+            <p>
+              {selectedStore
+                ? `Browsing ${selectedStore.name}`
+                : 'Good finds are closer than you think.'}
+            </p>
           </div>
 
           <div className="product-total">
@@ -1089,7 +1130,7 @@ function App() {
             ))}
           </div>
 
-          <label className="search-box">
+          <div className="search-box">
             <Search size={18} />
 
             <input
@@ -1103,8 +1144,12 @@ function App() {
               }}
             />
 
-            <SlidersHorizontal size={17} />
-          </label>
+
+            <StoreBrowser
+              selectedStore={selectedStore}
+              onSelect={chooseStore}
+            />
+          </div>
         </div>
 
         {loading ? (
@@ -1175,7 +1220,19 @@ function App() {
 
                 <div className="product-info">
                   <div className="product-store">
-                    {product.store_name || 'VENDORA MARKETPLACE'}
+                    {product.store_id ? (
+                      <button
+                        type="button"
+                        className="store-link"
+                        onClick={() => chooseStore({
+                          id: product.store_id,
+                          name: product.store_name,
+                          currency: product.currency
+                        }, true)}
+                      >
+                        {product.store_name || 'View store'}
+                      </button>
+                    ) : 'VENDORA MARKETPLACE'}
                   </div>
 
                   <h3>{product.title}</h3>
@@ -1210,8 +1267,7 @@ function App() {
             <button
               className="view-all-button"
               onClick={() => {
-                setSearch('')
-                setActiveCategory('All')
+                chooseStore(null)
               }}
             >
               Clear filters <ArrowRight size={16} />
