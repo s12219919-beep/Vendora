@@ -97,3 +97,23 @@ The category image atlas accounts for most cold-load bytes.
   different DevTools viewport widths, not controlled averages.
 - Database monitoring uses periodic server-wide samples.
 
+
+## Store Browsing and Store-Specific Search
+
+Tested through the production frontend build using Chrome DevTools
+and the full shopdb_vendora_full database.
+
+| Operation | API response time | HTTP status | Result |
+|---|---:|---:|---|
+| Browse store 200 | 16 ms | 200 | PASS |
+| Search SKU-200-00033 within store 200 | 103 ms | 200 | PASS |
+| Clear search while retaining store | 18 ms | 200 | PASS |
+| Return to all stores | 20 ms | 200 | PASS |
+
+- Store browsing returned 32 active products.
+- Store-specific SKU search returned the expected product.
+- Network inspection confirmed that both search and store_id
+  parameters were sent to the backend.
+- Clearing the store filter restored the general catalog.
+- All measured API response times were below the required limits.
+
