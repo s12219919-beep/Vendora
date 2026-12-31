@@ -145,3 +145,21 @@ Production deployment would require secure transport,
 ongoing data synchronization, coordinated writes,
 resilience testing and operational monitoring.
 
+
+## TLS Connection Update
+
+Before starting the backend with sharding enabled,
+export the public MySQL CA certificates:
+
+    sudo -v
+    bash database/sharding/export_router_certs.sh
+
+The router uses encrypted MySQL connections and
+per-instance CA certificates.
+
+Optional automatic read failover is available for
+Shard 0 using the MySQL replica on port 3309.
+
+See database/replication/README.md for the complete
+replication and failover setup.
+
